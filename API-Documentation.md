@@ -1,20 +1,190 @@
-Welcome to the CardanoNativeTokenDistributor wiki!
-<h1 data-pm-slice="1 1 []"><span>Cardano Native Token Distributor - API Documentation</span></h1><h2><span>Overview</span></h2><p><span>The Cardano Native Token Distributor API enables developers to integrate a staking-like reward distribution system into their applications. This API allows wallets to claim their allocated native tokens based on an epoch-based distribution schedule, reducing UTXO congestion and minimizing transaction fees while preventing Franken Address issues.</span></p><h2><span>Base URL</span></h2><pre><code><span>https://api.cardano-native-token-distributor.com/v1</span></code></pre><h2><span>Authentication</span></h2><p><span>All API calls require authentication using an API key. Include the key in the </span><code><span>Authorization</span></code><span> header:</span></p><pre><code><span>Authorization: Bearer YOUR_API_KEY</span></code></pre><h2><span>Endpoints</span></h2><h3><span>1. Validate Wallet Address</span></h3><p><span>Checks if a wallet address is valid and prevents Franken Address issues.</span></p><p><span><strong>Endpoint:</strong></span></p><pre><code><span>POST /validate-address</span></code></pre><p><span><strong>Request Body:</strong></span></p><pre><code><span>{
-  "wallet_address": "addr1q...xyz"
-}</span></code></pre><p><span><strong>Response (Valid Address):</strong></span></p><pre><code><span>{
-  "valid": true,
-  "wallet_type": "Enterprise",
-  "recommended": "addr1v...abc"
-}</span></code></pre><p><span><strong>Response (Invalid Address - Franken Address Detected):</strong></span></p><pre><code><span>{
-  "valid": false,
-  "error": "Franken Address detected. Use a clean Enterprise Address."
-}</span></code></pre><div><hr></div><h3><span>2. Get User Distribution Info</span></h3><p><span>Retrieve the token distribution status for a specific wallet.</span></p><p><span><strong>Endpoint:</strong></span></p><pre><code><span>GET /distribution/{wallet_address}</span></code></pre><p><span><strong>Request Parameters:</strong></span></p>
+<html><head></head><body><h1>Cardano Native Token Distributor</h1>
+<h2>Overview</h2>
+<p>The Cardano Native Token Distributor API allows developers to integrate a staking-like reward distribution system into their applications. This API enables wallets to claim their allocated native tokens based on an epoch-based distribution schedule, reducing UTXO congestion and minimizing transaction fees.</p>
+<h2>Base URL</h2>
+<pre><code>https://api.affiso.net/v1
+</code></pre>
+<h2>Authentication</h2>
+<p>All API calls require authentication using an API key. Include the key in the <code inline="">Authorization</code> header:</p>
+<pre><code>Authorization: Bearer YOUR_API_KEY
+</code></pre>
+<h2>Endpoints</h2>
+<h3>1. Get User Distribution Info</h3>
+<p>Retrieve the token distribution status for a specific wallet.</p>
+<p><strong>Endpoint:</strong></p>
+<pre><code>GET /distribution/{wallet_address}
+</code></pre>
+<p><strong>Request Parameters:</strong></p>
+
 Parameter | Type | Description
 -- | -- | --
 wallet_address | string | Cardano wallet address
 
-<p><span>For higher limits, contact </span><code><span>support@cardano-native-token-distributor.com</span></code><span>.</span></p><div><hr></div><h2></h2>
 
-Contact & Support
+<p>For higher limits, contact <code inline="">support@affiso.net</code>.</p>
+<hr>
+<h2>Contact &amp; Support</h2>
+<ul>
+<li>Documentation: <a href="https://affiso.net/">https://affiso.net</a></li>
+<li>Telegram: <a href="https://t.me/TIGERViewVN">Tiger View</a></li>
+<li>Email: <code inline="">duc.tigerpool@gmail.com</code></li>
+</ul></body></html># Cardano Native Token Distributor - API Documentation
 
-Telegram: https://t.me/TIGERpool
+## Overview
+The Cardano Native Token Distributor API allows developers to integrate a staking-like reward distribution system into their applications. This API enables wallets to claim their allocated native tokens based on an epoch-based distribution schedule, reducing UTXO congestion and minimizing transaction fees.
+
+## Base URL
+```
+https://api.affiso.net/v1
+```
+
+## Authentication
+All API calls require authentication using an API key. Include the key in the `Authorization` header:
+```
+Authorization: Bearer YOUR_API_KEY
+```
+
+## Endpoints
+
+### 1. Get User Distribution Info
+Retrieve the token distribution status for a specific wallet.
+
+**Endpoint:**
+```
+GET /distribution/{wallet_address}
+```
+
+**Request Parameters:**
+| Parameter      | Type   | Description                      |
+|--------------|--------|----------------------------------|
+| wallet_address | string | Cardano wallet address |
+
+**Response:**
+```json
+{
+  "wallet_address": "addr1q...xyz",
+  "allocated_tokens": 5000,
+  "last_claim_epoch": 450,
+  "current_epoch": 455,
+  "claimable_tokens": 250
+}
+```
+
+---
+
+### 2. Claim Tokens
+Allows a wallet to claim its accumulated token rewards.
+
+**Endpoint:**
+```
+POST /claim
+```
+
+**Request Body:**
+```json
+{
+  "wallet_address": "addr1q...xyz",
+  "signature": "signed_message",
+  "current_epoch": 455
+}
+```
+
+**Response:**
+```json
+{
+  "transaction_id": "tx_hash_12345",
+  "claimed_tokens": 250,
+  "new_last_claim_epoch": 455
+}
+```
+
+*Note: Users must sign a message with their wallet to verify ownership and prevent franken addresses.*
+
+---
+
+### 3. Get Contract Address
+Retrieve the Cardano smart contract address for token distribution.
+
+**Endpoint:**
+```
+GET /contract-address
+```
+
+**Response:**
+```json
+{
+  "contract_address": "addr1q...abc"
+}
+```
+
+---
+
+### 4. Get System Status
+Check the API and blockchain synchronization status.
+
+**Endpoint:**
+```
+GET /status
+```
+
+**Response:**
+```json
+{
+  "api_status": "online",
+  "blockchain_sync": "99.8%",
+  "latest_epoch": 455
+}
+```
+
+---
+
+## SDK Integration
+
+### JavaScript SDK Usage
+Install the SDK:
+```bash
+npm install cardano-native-token-distributor-sdk
+```
+
+Example Usage:
+```javascript
+const TokenDistributor = require('cardano-native-token-distributor-sdk');
+const distributor = new TokenDistributor('YOUR_API_KEY');
+
+distributor.claimTokens('addr1q...xyz', 'signed_message', 455)
+  .then(response => console.log("Transaction submitted:", response.transaction_id))
+  .catch(error => console.error("Error:", error));
+```
+
+---
+
+## Webhooks
+### Token Claim Event
+Webhook to notify when a user claims tokens.
+
+**Webhook Payload:**
+```json
+{
+  "wallet_address": "addr1q...xyz",
+  "claimed_tokens": 250,
+  "transaction_id": "tx_hash_12345"
+}
+```
+
+---
+
+## Rate Limits
+| Plan       | Requests per Minute |
+|-----------|--------------------|
+| Free      | 60                 |
+| Premium   | 500                |
+| Enterprise | 5000               |
+
+For higher limits, contact `support@affiso.net`.
+
+---
+
+## Contact & Support
+- Documentation: [https://affiso.net/](https://affiso.net)
+- Telegram: [Tiger View](https://t.me/TIGERViewVN)
+- Email: `duc.tigerpool@gmail.com`
